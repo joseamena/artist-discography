@@ -13,7 +13,7 @@ struct dt_discographyApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ArtistView()
+            WelcomeView()
         }
     }
 }

@@ -24,6 +24,11 @@
 		78F8611F2BB4BD3E00C1F4DB /* ReleasesTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78F8611E2BB4BD3E00C1F4DB /* ReleasesTarget.swift */; };
 		78F861252BB4BF0900C1F4DB /* ArtistViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78F861242BB4BF0900C1F4DB /* ArtistViewModel.swift */; };
 		78F861272BB4C29D00C1F4DB /* ArtistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78F861262BB4C29D00C1F4DB /* ArtistView.swift */; };
+		A1D150000000000000000001 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D150000000000000000003 /* WelcomeView.swift */; };
+		A1D150000000000000000002 /* PracticeJam.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D150000000000000000004 /* PracticeJam.swift */; };
+		B1D150000000000000000004 /* JamNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D150000000000000000001 /* JamNote.swift */; };
+		B1D150000000000000000005 /* PracticeReply.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D150000000000000000002 /* PracticeReply.swift */; };
+		B1D150000000000000000006 /* JamAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D150000000000000000003 /* JamAudio.swift */; };
 		78F8612A2BB4D9C800C1F4DB /* LoadStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78F861292BB4D9C800C1F4DB /* LoadStatus.swift */; };
 		78F8612D2BB4DFB000C1F4DB /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 78F8612C2BB4DFB000C1F4DB /* Kingfisher */; };
 		78F8612F2BB525E100C1F4DB /* CustomButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78F8612E2BB525E100C1F4DB /* CustomButtons.swift */; };
@@ -89,6 +94,11 @@
 		78F8611E2BB4BD3E00C1F4DB /* ReleasesTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleasesTarget.swift; sourceTree = "<group>"; };
 		78F861242BB4BF0900C1F4DB /* ArtistViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistViewModel.swift; sourceTree = "<group>"; };
 		78F861262BB4C29D00C1F4DB /* ArtistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistView.swift; sourceTree = "<group>"; };
+		A1D150000000000000000003 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		A1D150000000000000000004 /* PracticeJam.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeJam.swift; sourceTree = "<group>"; };
+		B1D150000000000000000001 /* JamNote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JamNote.swift; sourceTree = "<group>"; };
+		B1D150000000000000000002 /* PracticeReply.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeReply.swift; sourceTree = "<group>"; };
+		B1D150000000000000000003 /* JamAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JamAudio.swift; sourceTree = "<group>"; };
 		78F861292BB4D9C800C1F4DB /* LoadStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadStatus.swift; sourceTree = "<group>"; };
 		78F8612E2BB525E100C1F4DB /* CustomButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomButtons.swift; sourceTree = "<group>"; };
 		78F861302BB54FBB00C1F4DB /* ReleaseCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseCardView.swift; sourceTree = "<group>"; };
@@ -172,6 +182,7 @@
 				78F8613A2BB656CD00C1F4DB /* ReleaseDetails */,
 				78F861352BB5D79200C1F4DB /* Discography */,
 				78F861342BB5BFC200C1F4DB /* Home */,
+				A1D150000000000000000005 /* PracticeJam */,
 				78F861282BB4D9B700C1F4DB /* SharedModels */,
 				78F861222BB4BE7100C1F4DB /* SharedViews */,
 				78F8610F2BB4ADED00C1F4DB /* Networking */,
@@ -325,6 +336,18 @@
 				78F8615D2BB8C8FC00C1F4DB /* ReleaseDetailsViewModelTests.swift */,
 			);
 			path = ViewModelTests;
+			sourceTree = "<group>";
+		};
+		A1D150000000000000000005 /* PracticeJam */ = {
+			isa = PBXGroup;
+			children = (
+				A1D150000000000000000003 /* WelcomeView.swift */,
+				B1D150000000000000000001 /* JamNote.swift */,
+				B1D150000000000000000002 /* PracticeReply.swift */,
+				B1D150000000000000000003 /* JamAudio.swift */,
+				A1D150000000000000000004 /* PracticeJam.swift */,
+			);
+			path = PracticeJam;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -485,6 +508,11 @@
 				78F861372BB5D7AE00C1F4DB /* DiscographyView.swift in Sources */,
 				78F861422BB66BED00C1F4DB /* ReleaseDetailsViewModel.swift in Sources */,
 				78F861272BB4C29D00C1F4DB /* ArtistView.swift in Sources */,
+				A1D150000000000000000001 /* WelcomeView.swift in Sources */,
+				A1D150000000000000000002 /* PracticeJam.swift in Sources */,
+				B1D150000000000000000004 /* JamNote.swift in Sources */,
+				B1D150000000000000000005 /* PracticeReply.swift in Sources */,
+				B1D150000000000000000006 /* JamAudio.swift in Sources */,
 				78F861642BBB11D200C1F4DB /* ReleaseDetails.swift in Sources */,
 				78F860ED2BB4AD6E00C1F4DB /* dt_discography.xcdatamodeld in Sources */,
 				78F8611D2BB4B98100C1F4DB /* ArtistReleasesResponse.swift in Sources */,
@@ -595,6 +623,7 @@
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
@@ -650,6 +679,7 @@
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -678,7 +708,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.mena.jose.antonio.dt-discography";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -707,7 +736,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.mena.jose.antonio.dt-discography";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -726,7 +754,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.mena.jose.antonio.dt-discographyTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/dt-discography.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/dt-discography";
 			};
@@ -746,7 +773,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.mena.jose.antonio.dt-discographyTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/dt-discography.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/dt-discography";
 			};
@@ -764,7 +790,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.mena.jose.antonio.dt-discographyUITests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = "dt-discography";
 			};
@@ -782,7 +807,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.mena.jose.antonio.dt-discographyUITests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = "dt-discography";
 			};

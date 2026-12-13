@@ -8,5 +8,5 @@
 import Foundation
 
 class DTConfiguration {
-    static var artistId = 335_835
+    static let artistId = 335_835
 }

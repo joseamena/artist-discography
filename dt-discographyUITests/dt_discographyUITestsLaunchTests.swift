@@ -16,7 +16,7 @@ final class dt_discographyUITestsLaunchTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testLaunch() throws {
+    @MainActor func testLaunch() throws {
         let app = XCUIApplication()
         app.launch()
 
@@ -29,7 +29,7 @@ final class dt_discographyUITestsLaunchTests: XCTestCase {
         add(attachment)
     }
 
-    func testShowDiscographyView() throws {
+    @MainActor func testShowDiscographyView() throws {
         let app = XCUIApplication()
         app.launch()
 

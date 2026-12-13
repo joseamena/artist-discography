@@ -7,6 +7,7 @@
 
 import CoreData
 
+@MainActor
 protocol PersistenceController {
     func fetchArtist(with id: String) throws -> Artist
     func saveArtist(artist: Artist)
@@ -43,7 +44,7 @@ struct CoreDataPersistenceController: PersistenceController {
             }
         })
         container.viewContext.automaticallyMergesChangesFromParent = true
-        container.viewContext.mergePolicy = NSMergeByPropertyStoreTrumpMergePolicy
+        container.viewContext.mergePolicy = NSMergePolicy(merge: .mergeByPropertyStoreTrumpMergePolicyType)
     }
 
     func fetchArtist(with id: String) throws -> Artist {

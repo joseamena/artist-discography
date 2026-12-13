@@ -9,27 +9,22 @@
 import XCTest
 
 final class ArtistViewModelTests: XCTestCase {
-    private var artistViewModel: ArtistViewModel!
-    private let mockNetworkClient = MockNetworkClient()
-
-    @MainActor override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-        artistViewModel = ArtistViewModel(
+    @MainActor private func makeViewModel(mockNetworkClient: MockNetworkClient) -> ArtistViewModel {
+        ArtistViewModel(
             client: mockNetworkClient,
             persistenceController: MockPersistenceController()
         )
     }
 
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
-
     @MainActor func testFetchArtistError() async throws {
+        let artistViewModel = makeViewModel(mockNetworkClient: MockNetworkClient())
         _ = await artistViewModel.fetchArtist()
         XCTAssert(artistViewModel.loadStatus == .error(AppError.unknown))
     }
 
     @MainActor func testFetchArtistSuccess() async throws {
+        let mockNetworkClient = MockNetworkClient()
+        let artistViewModel = makeViewModel(mockNetworkClient: mockNetworkClient)
         mockNetworkClient.mockValue = ArtistResponse(
             name: "Jose",
             id: 0,

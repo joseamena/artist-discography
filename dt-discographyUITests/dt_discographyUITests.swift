@@ -21,15 +21,33 @@ final class dt_discographyUITests: XCTestCase {
         // Put teardown code here. This method is called after the invocation of each test method in the class.
     }
 
-    func testExample() throws {
-        // UI tests must launch the application that they test.
+    @MainActor func testWelcomeJam() throws {
         let app = XCUIApplication()
         app.launch()
 
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
+        XCTAssertTrue(app.staticTexts["Practice Jam"].exists)
+        let key = app.buttons["jamKey60"]
+        XCTAssertTrue(key.isEnabled)
+        key.tap()
+
+        app.buttons["demoJam"].tap()
+        XCTAssertTrue(app.staticTexts["jamStatus"].label.contains("Playing the demo"))
+        app.buttons["stopJam"].tap()
+
+        app.buttons["startJam"].tap()
+        let firstTurn = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Your turn")).firstMatch
+        XCTAssertTrue(firstTurn.waitForExistence(timeout: 6))
+        key.tap()
+
+        let replay = app.buttons["replayJam"]
+        XCTAssertTrue(replay.waitForExistence(timeout: 35))
+        replay.tap()
+        XCTAssertTrue(app.staticTexts["jamStatus"].label.contains("Playing your jam"))
+        app.buttons["stopJam"].tap()
+        XCTAssertTrue(app.buttons["startJam"].isEnabled)
     }
 
-    func testLaunchPerformance() throws {
+    @MainActor func testLaunchPerformance() throws {
         if #available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 7.0, *) {
             // This measures how long it takes to launch your application.
             measure(metrics: [XCTApplicationLaunchMetric()]) {

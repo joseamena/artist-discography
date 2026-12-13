@@ -9,24 +9,19 @@
 import XCTest
 
 final class DiscographyViewModelTests: XCTestCase {
-    private var discographyViewModel: DiscographyViewModel!
-    private let mockNetworkClient = MockNetworkClient()
-
-    @MainActor override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-        discographyViewModel = DiscographyViewModel(client: mockNetworkClient, persistenceController: MockPersistenceController())
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
+    @MainActor private func makeViewModel(mockNetworkClient: MockNetworkClient) -> DiscographyViewModel {
+        DiscographyViewModel(client: mockNetworkClient, persistenceController: MockPersistenceController())
     }
 
     @MainActor func testFetchReleasesError() async throws {
+        let discographyViewModel = makeViewModel(mockNetworkClient: MockNetworkClient())
         _ = await discographyViewModel.fetchReleases()
         XCTAssert(discographyViewModel.loadStatus == .error(AppError.unknown))
     }
 
     @MainActor func testFetchReleasesSuccess() async throws {
+        let mockNetworkClient = MockNetworkClient()
+        let discographyViewModel = makeViewModel(mockNetworkClient: mockNetworkClient)
         mockNetworkClient.mockValue = ArtistReleasesResponse(
             pagination: ArtistReleasesResponse.Pagination(
                 page: 0,

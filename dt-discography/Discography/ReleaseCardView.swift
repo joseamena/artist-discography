@@ -55,7 +55,7 @@ struct ReleaseCardView: View {
 
 // MARK: - Previews -
 
-#Preview {
+#Preview("Default", traits: .sizeThatFitsLayout) {
     ReleaseCardView(
         release: Release(
             id: 0,
@@ -68,6 +68,4 @@ struct ReleaseCardView: View {
             thumb: "https://i.discogs.com/otrB6zRwRDNhznIkjQ5_DwLO3dNjNvWxdbYV4g6tXTs/rs:fit/g:sm/q:40/h:150/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTkwNDc1/NjEtMTQ3Mzg1NzUz/NS01Mzc0LmpwZWc.jpeg"
         )
     )
-    .previewLayout(.sizeThatFits)
-    .previewDisplayName("Default")
 }

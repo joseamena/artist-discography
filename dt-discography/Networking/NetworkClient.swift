@@ -5,57 +5,38 @@
 //  Created by Jose A. Mena on 3/27/24.
 //
 
-import Combine
 import Foundation
 import Network
+import os
 
 // MARK: - Protocol -
 
+@MainActor
 protocol NetworkClient {
-    var session: URLSession { get }
-    var cache: Cache<String, Data> { get }
     var connectivity: Bool { get }
-    func buildRequest<T: Decodable>(target: NetworkTarget, type _: T.Type, ignoreCache: Bool) -> AnyPublisher<T, Error>
     func buildRequest<T: Decodable>(target: NetworkTarget, type _: T.Type, ignoreCache: Bool) async throws -> T
 }
 
-// MARK: - Protocol Default Implementations -
+final class DTDiscographyClient: NetworkClient {
+    static let shared = DTDiscographyClient()
 
-extension NetworkClient {
-    // MARK: - NetworkClient Combine Implementation -
+    private let session: URLSession = .shared
+    private let cache = Cache<String, Data>()
+    private let monitor = NWPathMonitor()
+    private let connectionState = OSAllocatedUnfairLock(initialState: false)
 
-    // At the moment not being used, the project started using combine, but decided to go in another direction
-    // Left this here in case I need to re-consider and go back
-    func buildRequest<T: Decodable>(target: NetworkTarget, type _: T.Type, ignoreCache _: Bool = true) -> AnyPublisher<T, Error> {
-        guard connectivity else {
-            return Fail(error: AppError.notConnectedToInternet)
-                .eraseToAnyPublisher()
+    private init() {
+        monitor.pathUpdateHandler = { [connectionState] path in
+            connectionState.withLock { $0 = path.status == .satisfied }
         }
-
-        guard let request = target.urlRequest else {
-            return Fail(error: AppError.requestCreationFailed)
-                .eraseToAnyPublisher()
-        }
-
-        return session.dataTaskPublisher(for: request).tryMap { data, response -> T in
-            guard let httpResponse = response as? HTTPURLResponse else {
-                throw AppError.unknown
-            }
-            guard 200 ..< 300 ~= httpResponse.statusCode else {
-                throw AppError.httpError(httpResponse.statusCode)
-            }
-            do {
-                return try decode(from: data)
-            } catch {
-                throw AppError.decodingError(error as? DecodingError)
-            }
-        }
-        .eraseToAnyPublisher()
+        monitor.start(queue: DispatchQueue(label: "NetworkMonitor"))
     }
 
-    // MARK: - NetworkClient Async Await Implementation -
+    var connectivity: Bool {
+        connectionState.withLock { $0 }
+    }
 
-    func buildRequest<T: Decodable>(target: NetworkTarget, type _: T.Type, ignoreCache: Bool = true) async throws -> T {
+    func buildRequest<T: Decodable>(target: NetworkTarget, type _: T.Type, ignoreCache: Bool) async throws -> T {
         // Check if there is cached data
         if !ignoreCache, let cachedData = cache.value(forKey: target.cacheKey) {
             return try decode(from: cachedData)
@@ -86,49 +67,13 @@ extension NetworkClient {
             throw AppError.decodingError(error as? DecodingError)
         }
     }
-}
 
-// MARK: - Private Extensions -
-
-extension NetworkClient {
     private func decode<T: Decodable>(
         type _: T.Type = T.self,
         from data: Data
     ) throws -> T {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        do {
-            return try decoder.decode(T.self, from: data)
-        } catch {
-            throw error
-        }
-    }
-}
-
-// MARK: - Concrete Implementation -
-
-class DTDiscographyClient: NetworkClient {
-    let session: URLSession = .shared
-    let cache = Cache<String, Data>()
-    private let monitor = NWPathMonitor()
-    private let connectivitySubject = CurrentValueSubject<Bool, Never>(false)
-
-    static let shared = DTDiscographyClient()
-
-    private init() {
-        setupNetworkMonitor()
-    }
-
-    var connectivity: Bool {
-        connectivitySubject.value
-    }
-
-    private func setupNetworkMonitor() {
-        monitor.pathUpdateHandler = { [weak self] path in
-            self?.connectivitySubject.send(path.status == .satisfied)
-        }
-
-        let queue = DispatchQueue(label: "NetworkMonitor")
-        monitor.start(queue: queue)
+        return try decoder.decode(T.self, from: data)
     }
 }
