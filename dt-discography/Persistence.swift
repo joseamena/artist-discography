@@ -6,9 +6,10 @@
 //
 
 import CoreData
+import Dependencies
 
 @MainActor
-protocol PersistenceController {
+protocol PersistenceController: Sendable {
     func fetchArtist(with id: String) throws -> Artist
     func saveArtist(artist: Artist)
     func fetchReleases(for artistWithId: String) throws -> [Release]
@@ -18,11 +19,11 @@ protocol PersistenceController {
 }
 
 struct CoreDataPersistenceController: PersistenceController {
-    static let shared = CoreDataPersistenceController()
+    nonisolated static let shared = CoreDataPersistenceController()
 
     private let container: NSPersistentContainer
 
-    private init(inMemory: Bool = false) {
+    private nonisolated init(inMemory: Bool = false) {
         container = NSPersistentContainer(name: "dt_discography")
         if inMemory {
             container.persistentStoreDescriptions.first!.url = URL(fileURLWithPath: "/dev/null")
@@ -215,5 +216,18 @@ struct CoreDataPersistenceController: PersistenceController {
         } catch {
             print("Error saving release details", error)
         }
+    }
+}
+
+// MARK: - Dependency -
+
+private enum PersistenceControllerKey: DependencyKey {
+    static var liveValue: any PersistenceController { CoreDataPersistenceController.shared }
+}
+
+extension DependencyValues {
+    var persistenceController: any PersistenceController {
+        get { self[PersistenceControllerKey.self] }
+        set { self[PersistenceControllerKey.self] = newValue }
     }
 }

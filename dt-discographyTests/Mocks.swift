@@ -54,3 +54,30 @@ extension Release {
         )
     }
 }
+
+final class MockJamAudio: JamAudioPlaying {
+    var now: UInt64 = 0
+    var startError: Error?
+    private(set) var playedKeys: [Int] = []
+    private(set) var arrangements: [[JamNote]] = []
+    private(set) var replyCount = 0
+
+    func start() throws {
+        if let startError { throw startError }
+    }
+
+    func stop() {}
+
+    func playKey(_ pitch: Int) {
+        playedKeys.append(pitch)
+    }
+
+    func playArrangement(_ notes: [JamNote], beat _: Double, beats _: Int) -> UInt64 {
+        arrangements.append(notes)
+        return 0
+    }
+
+    func playPhrase(_: [JamNote], duration _: Double, at _: UInt64) {
+        replyCount += 1
+    }
+}

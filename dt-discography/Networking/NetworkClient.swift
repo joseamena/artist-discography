@@ -5,6 +5,7 @@
 //  Created by Jose A. Mena on 3/27/24.
 //
 
+import Dependencies
 import Foundation
 import Network
 import os
@@ -12,20 +13,20 @@ import os
 // MARK: - Protocol -
 
 @MainActor
-protocol NetworkClient {
+protocol NetworkClient: Sendable {
     var connectivity: Bool { get }
     func buildRequest<T: Decodable>(target: NetworkTarget, type _: T.Type, ignoreCache: Bool) async throws -> T
 }
 
 final class DTDiscographyClient: NetworkClient {
-    static let shared = DTDiscographyClient()
+    nonisolated static let shared = DTDiscographyClient()
 
     private let session: URLSession = .shared
     private let cache = Cache<String, Data>()
     private let monitor = NWPathMonitor()
     private let connectionState = OSAllocatedUnfairLock(initialState: false)
 
-    private init() {
+    private nonisolated init() {
         monitor.pathUpdateHandler = { [connectionState] path in
             connectionState.withLock { $0 = path.status == .satisfied }
         }
@@ -75,5 +76,18 @@ final class DTDiscographyClient: NetworkClient {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         return try decoder.decode(T.self, from: data)
+    }
+}
+
+// MARK: - Dependency -
+
+private enum NetworkClientKey: DependencyKey {
+    static var liveValue: any NetworkClient { DTDiscographyClient.shared }
+}
+
+extension DependencyValues {
+    var networkClient: any NetworkClient {
+        get { self[NetworkClientKey.self] }
+        set { self[NetworkClientKey.self] = newValue }
     }
 }

@@ -5,14 +5,15 @@
 //  Created by Jose A. Mena on 3/28/24.
 //
 
+import Dependencies
 import Foundation
 
 @MainActor
 class ReleaseDetailsViewModel: ObservableObject {
     // MARK: - Private properties -
 
-    private let client: NetworkClient
-    private let persistenceController: PersistenceController
+    @Dependency(\.networkClient) private var client
+    @Dependency(\.persistenceController) private var persistenceController
 
     // MARK: - Outputs -
 
@@ -22,13 +23,6 @@ class ReleaseDetailsViewModel: ObservableObject {
     @Published var title: String = ""
     @Published var trackListing: [Track] = []
     @Published var rating: Int?
-
-    // MARK: - Initialization -
-
-    init(client: NetworkClient, persistentController: PersistenceController) {
-        self.client = client
-        persistenceController = persistentController
-    }
 
     // MARK: - Data Fetching -
 

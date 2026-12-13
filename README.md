@@ -34,3 +34,4 @@ Copy `Secrets.xcconfig.example` to `Secrets.xcconfig` and add your Discogs API k
 ## Dependencies
 
 - **Kingfisher**: For asynchonous image loading and caching.
+- **swift-dependencies**: Dependency injection for view models and `PracticeJam`; override with `withDependencies` in tests.

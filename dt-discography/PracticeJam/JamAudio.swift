@@ -1,9 +1,22 @@
 import AVFoundation
+import Dependencies
+
+/// What `PracticeJam` needs from the audio engine.
+@MainActor
+protocol JamAudioPlaying: Sendable {
+    /// The current host time, on the same timeline arrangements are scheduled on.
+    var now: UInt64 { get }
+    func start() throws
+    func stop()
+    func playKey(_ pitch: Int)
+    func playArrangement(_ notes: [JamNote], beat: Double, beats: Int) -> UInt64
+    func playPhrase(_ notes: [JamNote], duration: Double, at hostTime: UInt64)
+}
 
 /// Wraps `AVAudioEngine`: schedules backing tracks, key presses, and
 /// generated phrases onto player nodes at precise host times.
 @MainActor
-final class JamAudio {
+final class JamAudio: JamAudioPlaying {
     private let engine = AVAudioEngine()
     private let backing = AVAudioPlayerNode()
     private let reply = AVAudioPlayerNode()
@@ -11,6 +24,8 @@ final class JamAudio {
     private let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
     private var keySounds: [Int: AVAudioPCMBuffer] = [:]
     private var nextKey = 0
+
+    var now: UInt64 { mach_absolute_time() }
 
     init() {
         for node in [backing, reply] + keys {
@@ -40,7 +55,7 @@ final class JamAudio {
         node.play()
     }
 
-    func playArrangement(_ notes: [JamNote] = [], beat: Double, beats: Int) -> UInt64 {
+    func playArrangement(_ notes: [JamNote], beat: Double, beats: Int) -> UInt64 {
         let backingBuffer = makeBacking(beat: beat, beats: beats)
         let phraseBuffer = notes.isEmpty ? nil : makePhrase(notes, duration: Double(beats) * beat)
         let hostTime = mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.1)
@@ -109,5 +124,18 @@ final class JamAudio {
             let sample = samples[start + index] + Float(volume * envelope * (sin(phase) + 0.22 * sin(2 * phase)))
             samples[start + index] = min(0.95, max(-0.95, sample))
         }
+    }
+}
+
+// MARK: - Dependency -
+
+private enum JamAudioKey: DependencyKey {
+    static var liveValue: any JamAudioPlaying { MainActor.assumeIsolated { JamAudio() } }
+}
+
+extension DependencyValues {
+    var jamAudio: any JamAudioPlaying {
+        get { self[JamAudioKey.self] }
+        set { self[JamAudioKey.self] = newValue }
     }
 }

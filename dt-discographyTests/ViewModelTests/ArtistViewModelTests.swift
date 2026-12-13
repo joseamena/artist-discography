@@ -5,15 +5,18 @@
 //  Created by Jose A. Mena on 3/30/24.
 //
 
+import Dependencies
 @testable import dt_discography
 import XCTest
 
 final class ArtistViewModelTests: XCTestCase {
     @MainActor private func makeViewModel(mockNetworkClient: MockNetworkClient) -> ArtistViewModel {
-        ArtistViewModel(
-            client: mockNetworkClient,
-            persistenceController: MockPersistenceController()
-        )
+        withDependencies {
+            $0.networkClient = mockNetworkClient
+            $0.persistenceController = MockPersistenceController()
+        } operation: {
+            ArtistViewModel()
+        }
     }
 
     @MainActor func testFetchArtistError() async throws {

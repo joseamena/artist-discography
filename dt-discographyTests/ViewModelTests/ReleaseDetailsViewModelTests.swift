@@ -5,15 +5,18 @@
 //  Created by Jose A. Mena on 3/30/24.
 //
 
+import Dependencies
 @testable import dt_discography
 import XCTest
 
 final class ReleaseDetailsViewModelTests: XCTestCase {
     @MainActor private func makeViewModel(mockNetworkClient: MockNetworkClient) -> ReleaseDetailsViewModel {
-        ReleaseDetailsViewModel(
-            client: mockNetworkClient,
-            persistentController: MockPersistenceController()
-        )
+        withDependencies {
+            $0.networkClient = mockNetworkClient
+            $0.persistenceController = MockPersistenceController()
+        } operation: {
+            ReleaseDetailsViewModel()
+        }
     }
 
     @MainActor func testFetchReleasesError() async throws {

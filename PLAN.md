@@ -62,8 +62,10 @@ context handoff if a session runs out of room.
   after the build passes.
 - `PracticeJam` is `@Observable` + `@MainActor`; jam state (phase/round/recordings)
   lives there; `JamAudio` owns the engine; `PracticeReply` is pure logic.
-- Architecture: MVVM with `ObservableObject`/`@Observable` view models; DI via
-  init (client/persistence protocols) — keep new code testable the same way.
+- Architecture: MVVM; DI with swift-dependencies (no TCA). Each service
+  protocol has its `DependencyKey` at the bottom of its own file
+  (`networkClient`, `persistenceController`, `jamAudio`). Consumers use
+  `@Dependency`; tests override with `withDependencies`.
 - Tests: `dt-discographyTests` (ViewModel tests + Mocks.swift), `dt-discographyUITests`
   (includes `testWelcomeJam` using a11y identifiers jamKey*, startJam, demoJam,
   replayJam, stopJam).

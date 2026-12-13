@@ -1,5 +1,5 @@
 import AVFoundation
-import Darwin
+import Dependencies
 import Observation
 
 @MainActor
@@ -20,8 +20,9 @@ final class PracticeJam {
     var canPlay: Bool { phase == .ready || phase == .play }
     var hasRecording: Bool { recording != nil }
 
-    @ObservationIgnored private let audio = JamAudio()
-    @ObservationIgnored private var transport: Task<Void, Never>?
+    @ObservationIgnored @Dependency(\.jamAudio) private var audio
+    @ObservationIgnored @Dependency(\.continuousClock) private var clock
+    @ObservationIgnored private(set) var transport: Task<Void, Never>?
     @ObservationIgnored private var startTime: UInt64 = 0
     @ObservationIgnored private var phrase: [JamNote] = []
     private var recording: [JamNote]?
@@ -30,7 +31,7 @@ final class PracticeJam {
         guard canPlay, startAudio() else { return }
         audio.playKey(pitch)
         if phase == .play {
-            let now = mach_absolute_time()
+            let now = audio.now
             let elapsed = now > startTime ? AVAudioTime.seconds(forHostTime: now - startTime) : 0
             phrase.append(JamNote(pitch: pitch, time: elapsed))
         }
@@ -38,22 +39,22 @@ final class PracticeJam {
 
     func start() {
         guard phase == .ready, startAudio() else { return }
-        let start = audio.playArrangement(beat: Self.beat, beats: Self.beatCount)
+        let start = audio.playArrangement([], beat: Self.beat, beats: Self.beatCount)
         startTime = start
         phase = .countIn
         round = 0
-        transport = Task { [weak self] in
+        transport = Task { [weak self, clock, audio] in
             var notes: [JamNote] = []
             do {
                 for round in 0..<3 {
                     let playerBeat = 4 + round * 16
-                    try await Self.wait(until: Self.time(playerBeat, from: start))
+                    try await Self.wait(until: Self.time(playerBeat, from: start), now: audio.now, clock: clock)
                     self?.round = round + 1
                     self?.phrase = []
                     self?.phase = .play
 
                     let replyBeat = playerBeat + 8
-                    try await Self.wait(until: Self.time(replyBeat, from: start))
+                    try await Self.wait(until: Self.time(replyBeat, from: start), now: audio.now, clock: clock)
                     guard let self else { return }
                     phase = .reply
                     let playerEnd = Double(replyBeat) * Self.beat
@@ -66,7 +67,7 @@ final class PracticeJam {
                     )
                     notes += playerNotes + reply.map { JamNote(pitch: $0.pitch, time: $0.time + replyOffset) }
                 }
-                try await Self.wait(until: Self.time(Self.beatCount, from: start))
+                try await Self.wait(until: Self.time(Self.beatCount, from: start), now: audio.now, clock: clock)
                 self?.recording = notes
                 self?.stop()
             } catch is CancellationError {
@@ -101,9 +102,9 @@ final class PracticeJam {
         guard self.phase == .ready, startAudio() else { return }
         self.phase = phase
         let start = audio.playArrangement(notes, beat: Self.beat, beats: beats)
-        transport = Task { [weak self] in
+        transport = Task { [weak self, clock, audio] in
             do {
-                try await Self.wait(until: Self.time(beats, from: start))
+                try await Self.wait(until: Self.time(beats, from: start), now: audio.now, clock: clock)
                 self?.stop()
             } catch {
                 return
@@ -126,10 +127,9 @@ final class PracticeJam {
         start + AVAudioTime.hostTime(forSeconds: Double(beatNumber) * beat)
     }
 
-    private static func wait(until hostTime: UInt64) async throws {
-        let now = mach_absolute_time()
+    private static func wait(until hostTime: UInt64, now: UInt64, clock: any Clock<Duration>) async throws {
         if hostTime > now {
-            try await Task.sleep(for: .seconds(AVAudioTime.seconds(forHostTime: hostTime - now)))
+            try await clock.sleep(for: .seconds(AVAudioTime.seconds(forHostTime: hostTime - now)))
         }
         try Task.checkCancellation()
     }

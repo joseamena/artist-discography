@@ -11,10 +11,7 @@ import SwiftUI
 struct ArtistView: View {
     // MARK: - Private Properties -
 
-    @StateObject private var viewModel = ArtistViewModel(
-        client: DTDiscographyClient.shared,
-        persistenceController: CoreDataPersistenceController.shared
-    )
+    @StateObject private var viewModel = ArtistViewModel()
     @State private var navigationPath = NavigationPath()
 
     // MARK: - UI Content -

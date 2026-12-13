@@ -54,6 +54,8 @@
 		78F861602BBA78C100C1F4DB /* Artist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78F8615F2BBA78C100C1F4DB /* Artist.swift */; };
 		78F861622BBA9BFE00C1F4DB /* Configuration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78F861612BBA9BFE00C1F4DB /* Configuration.swift */; };
 		78F861642BBB11D200C1F4DB /* ReleaseDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78F861632BBB11D200C1F4DB /* ReleaseDetails.swift */; };
+		C1D150000000000000000004 /* Dependencies in Frameworks */ = {isa = PBXBuildFile; productRef = C1D150000000000000000002 /* Dependencies */; };
+		C1D150000000000000000006 /* PracticeJamTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1D150000000000000000005 /* PracticeJamTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -124,6 +126,7 @@
 		78F861612BBA9BFE00C1F4DB /* Configuration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Configuration.swift; sourceTree = "<group>"; };
 		78F861632BBB11D200C1F4DB /* ReleaseDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseDetails.swift; sourceTree = "<group>"; };
 		C1D150000000000000000001 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		C1D150000000000000000005 /* PracticeJamTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeJamTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -132,6 +135,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				78F8612D2BB4DFB000C1F4DB /* Kingfisher in Frameworks */,
+				C1D150000000000000000004 /* Dependencies in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -207,6 +211,7 @@
 			isa = PBXGroup;
 			children = (
 				78F861592BB8C4C800C1F4DB /* Mocks.swift */,
+				C1D150000000000000000005 /* PracticeJamTests.swift */,
 				78F861582BB8C4B200C1F4DB /* ViewModelTests */,
 				78F860F62BB4AD6E00C1F4DB /* dt_discographyTests.swift */,
 			);
@@ -370,6 +375,7 @@
 			name = "dt-discography";
 			packageProductDependencies = (
 				78F8612C2BB4DFB000C1F4DB /* Kingfisher */,
+				C1D150000000000000000002 /* Dependencies */,
 			);
 			productName = "dt-discography";
 			productReference = 78F860DD2BB4AD6900C1F4DB /* dt-discography.app */;
@@ -445,6 +451,7 @@
 			mainGroup = 78F860D42BB4AD6900C1F4DB;
 			packageReferences = (
 				78F8612B2BB4DFB000C1F4DB /* XCRemoteSwiftPackageReference "Kingfisher" */,
+				C1D150000000000000000003 /* XCRemoteSwiftPackageReference "swift-dependencies" */,
 			);
 			productRefGroup = 78F860DE2BB4AD6900C1F4DB /* Products */;
 			projectDirPath = "";
@@ -533,6 +540,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				78F860F72BB4AD6E00C1F4DB /* dt_discographyTests.swift in Sources */,
+				C1D150000000000000000006 /* PracticeJamTests.swift in Sources */,
 				78F861572BB8BE8B00C1F4DB /* ArtistViewModelTests.swift in Sources */,
 				78F8615C2BB8C6FD00C1F4DB /* DiscographyViewModelTests.swift in Sources */,
 				78F8615E2BB8C8FC00C1F4DB /* ReleaseDetailsViewModelTests.swift in Sources */,
@@ -868,6 +876,14 @@
 				minimumVersion = 7.11.0;
 			};
 		};
+		C1D150000000000000000003 /* XCRemoteSwiftPackageReference "swift-dependencies" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-dependencies";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -875,6 +891,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 78F8612B2BB4DFB000C1F4DB /* XCRemoteSwiftPackageReference "Kingfisher" */;
 			productName = Kingfisher;
+		};
+		C1D150000000000000000002 /* Dependencies */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C1D150000000000000000003 /* XCRemoteSwiftPackageReference "swift-dependencies" */;
+			productName = Dependencies;
 		};
 /* End XCSwiftPackageProductDependency section */
 
