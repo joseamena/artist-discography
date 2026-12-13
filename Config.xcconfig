@@ -1,0 +1,3 @@
+// Base configuration for the app target.
+// The include is optional so a fresh clone still builds; API calls fail until it exists.
+#include? "Secrets.xcconfig"

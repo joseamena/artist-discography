@@ -8,10 +8,7 @@
 struct ReleaseTarget: NetworkTarget {
     let path: String
 
-    var parameters: [String: String]? = [
-        "key": "TUnAIUTJDGQigRmrExsh",
-        "secret": "OtcGLYlAMufmJmVsDNKVuhzfHkneclYx",
-    ]
+    var parameters: [String: String]? = DTConfiguration.discogsParameters
 
     var method: HTTPMethod = .get
 

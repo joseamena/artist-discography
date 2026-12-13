@@ -30,10 +30,11 @@ context handoff if a session runs out of room.
 ### Next steps (in order)
 1. ~~Build to verify~~ — split verified as far as possible locally (see above);
    final build verification happens in Xcode.
-2. Fix Discography retry: wire `errorRetryButtonPressed` into `ErrorView` in
-   `DiscographyView.swift` (currently passes empty closure `{}`).
-3. Externalize Discogs credentials (hardcoded in all 3 target files under
-   `dt-discography/Networking/Targets/`); rotate key/secret.
+2. ~~Fix Discography retry~~ — done.
+3. ~~Externalize Discogs credentials~~ — done: `Secrets.xcconfig` (gitignored),
+   included by `Config.xcconfig`, surfaced through `Info.plist` to
+   `DTConfiguration.discogsParameters`. **Still open (manual):** rotate the
+   key/secret on discogs.com; the old values remain in git history.
 4. Core Data fixes in `Persistence.swift`:
    - add `label` attribute to ReleaseEntity (offline releases lose label)
    - make `saveArtist` an upsert (currently insert-only, uniqueness-constraint error)

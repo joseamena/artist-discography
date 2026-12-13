@@ -12,10 +12,7 @@ struct ReleasesTarget: NetworkTarget {
         "https://api.discogs.com/artists/\(artistId)/releases"
     }
 
-    var parameters: [String: String]? = [
-        "key": "TUnAIUTJDGQigRmrExsh",
-        "secret": "OtcGLYlAMufmJmVsDNKVuhzfHkneclYx",
-    ]
+    var parameters: [String: String]? = DTConfiguration.discogsParameters
 
     var method: HTTPMethod = .get
 

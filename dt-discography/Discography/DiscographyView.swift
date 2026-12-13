@@ -25,7 +25,7 @@ struct DiscographyView: View {
             case .loading:
                 ProgressView()
             case let .error(error):
-                ErrorView(error: error, action: {})
+                ErrorView(error: error, action: errorRetryButtonPressed)
             case .none:
                 content
             }
