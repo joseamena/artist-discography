@@ -10,6 +10,10 @@ Welcome to the Musical Artist Discography App! This app is designed to provide u
 - **Caching**: The app will cache the data to prevent making requests.
 - **Offline mode**: If the app has been ran before, the data is stored locally to persist between launches.
 
+## Setup
+
+Copy `Secrets.xcconfig.example` to `Secrets.xcconfig` and add your Discogs API key and secret.
+
 ## Testing
 
 - **Unit Testing**: Some basic unit testing for view models.
@@ -30,3 +34,4 @@ Welcome to the Musical Artist Discography App! This app is designed to provide u
 ## Dependencies
 
 - **Kingfisher**: For asynchonous image loading and caching.
+- **swift-dependencies**: Dependency injection for view models and `PracticeJam`; override with `withDependencies` in tests.

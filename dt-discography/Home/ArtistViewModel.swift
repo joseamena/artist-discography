@@ -5,15 +5,15 @@
 //  Created by Jose A. Mena on 3/27/24.
 //
 
-import CoreData
+import Dependencies
 import Foundation
 
 @MainActor
 class ArtistViewModel: ObservableObject {
     // MARK: - Private properties -
 
-    private let client: NetworkClient
-    private let persistenceController: PersistenceController
+    @Dependency(\.networkClient) private var client
+    @Dependency(\.persistenceController) private var persistenceController
 
     // MARK: - Outputs -
 
@@ -25,13 +25,6 @@ class ArtistViewModel: ObservableObject {
     @Published var currentMembers: String?
     @Published var urls: [String] = []
 
-    // MARK: - Initialization -
-
-    init(client: NetworkClient, persistenceController: PersistenceController) {
-        self.client = client
-        self.persistenceController = persistenceController
-    }
-
     // MARK: - Public Functions -
 
     func fetchArtist() async {
@@ -39,7 +32,7 @@ class ArtistViewModel: ObservableObject {
         let artist: Artist
 
         do {
-            if client.connectivity {
+            if await client.connectivity {
                 artist = try await networkFetch(artistId: "\(DTConfiguration.artistId)")
                 persistenceController.saveArtist(artist: artist)
             } else {

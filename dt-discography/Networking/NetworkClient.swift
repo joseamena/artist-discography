@@ -5,63 +5,70 @@
 //  Created by Jose A. Mena on 3/27/24.
 //
 
-import Combine
+import Dependencies
 import Foundation
 import Network
+import os
 
 // MARK: - Protocol -
 
-protocol NetworkClient {
-    var session: URLSession { get }
-    var cache: Cache<String, Data> { get }
-    var connectivity: Bool { get }
-    func buildRequest<T: Decodable>(target: NetworkTarget, type _: T.Type, ignoreCache: Bool) -> AnyPublisher<T, Error>
+@MainActor
+protocol NetworkClient: Sendable {
+    /// Waits for the first network path report, so it is never a premature `false`.
+    var connectivity: Bool { get async }
     func buildRequest<T: Decodable>(target: NetworkTarget, type _: T.Type, ignoreCache: Bool) async throws -> T
 }
 
-// MARK: - Protocol Default Implementations -
+final class DTDiscographyClient: NetworkClient {
+    nonisolated static let shared = DTDiscographyClient()
 
-extension NetworkClient {
-    // MARK: - NetworkClient Combine Implementation -
+    private let session: URLSession = .shared
+    private let cache = Cache<String, Data>()
+    private let monitor = NWPathMonitor()
+    private let connectionState = OSAllocatedUnfairLock(initialState: ConnectionState())
 
-    // At the moment not being used, the project started using combine, but decided to go in another direction
-    // Left this here in case I need to re-consider and go back
-    func buildRequest<T: Decodable>(target: NetworkTarget, type _: T.Type, ignoreCache _: Bool = true) -> AnyPublisher<T, Error> {
-        guard connectivity else {
-            return Fail(error: AppError.notConnectedToInternet)
-                .eraseToAnyPublisher()
-        }
-
-        guard let request = target.urlRequest else {
-            return Fail(error: AppError.requestCreationFailed)
-                .eraseToAnyPublisher()
-        }
-
-        return session.dataTaskPublisher(for: request).tryMap { data, response -> T in
-            guard let httpResponse = response as? HTTPURLResponse else {
-                throw AppError.unknown
-            }
-            guard 200 ..< 300 ~= httpResponse.statusCode else {
-                throw AppError.httpError(httpResponse.statusCode)
-            }
-            do {
-                return try decode(from: data)
-            } catch {
-                throw AppError.decodingError(error as? DecodingError)
-            }
-        }
-        .eraseToAnyPublisher()
+    private struct ConnectionState {
+        /// `nil` until the monitor reports for the first time.
+        var isConnected: Bool?
+        var waiters: [CheckedContinuation<Bool, Never>] = []
     }
 
-    // MARK: - NetworkClient Async Await Implementation -
+    private nonisolated init() {
+        monitor.pathUpdateHandler = { [connectionState] path in
+            let isConnected = path.status == .satisfied
+            let waiters = connectionState.withLock { state in
+                state.isConnected = isConnected
+                defer { state.waiters = [] }
+                return state.waiters
+            }
+            waiters.forEach { $0.resume(returning: isConnected) }
+        }
+        monitor.start(queue: DispatchQueue(label: "NetworkMonitor"))
+    }
 
-    func buildRequest<T: Decodable>(target: NetworkTarget, type _: T.Type, ignoreCache: Bool = true) async throws -> T {
+    var connectivity: Bool {
+        get async {
+            await withCheckedContinuation { continuation in
+                let known = connectionState.withLock { state in
+                    if state.isConnected == nil {
+                        state.waiters.append(continuation)
+                    }
+                    return state.isConnected
+                }
+                if let known {
+                    continuation.resume(returning: known)
+                }
+            }
+        }
+    }
+
+    func buildRequest<T: Decodable>(target: NetworkTarget, type _: T.Type, ignoreCache: Bool) async throws -> T {
         // Check if there is cached data
         if !ignoreCache, let cachedData = cache.value(forKey: target.cacheKey) {
             return try decode(from: cachedData)
         }
 
-        guard connectivity else {
+        guard await connectivity else {
             throw AppError.notConnectedToInternet
         }
         guard let request = target.urlRequest else {
@@ -86,49 +93,26 @@ extension NetworkClient {
             throw AppError.decodingError(error as? DecodingError)
         }
     }
-}
 
-// MARK: - Private Extensions -
-
-extension NetworkClient {
     private func decode<T: Decodable>(
         type _: T.Type = T.self,
         from data: Data
     ) throws -> T {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        do {
-            return try decoder.decode(T.self, from: data)
-        } catch {
-            throw error
-        }
+        return try decoder.decode(T.self, from: data)
     }
 }
 
-// MARK: - Concrete Implementation -
+// MARK: - Dependency -
 
-class DTDiscographyClient: NetworkClient {
-    let session: URLSession = .shared
-    let cache = Cache<String, Data>()
-    private let monitor = NWPathMonitor()
-    private let connectivitySubject = CurrentValueSubject<Bool, Never>(false)
+private enum NetworkClientKey: DependencyKey {
+    static var liveValue: any NetworkClient { DTDiscographyClient.shared }
+}
 
-    static let shared = DTDiscographyClient()
-
-    private init() {
-        setupNetworkMonitor()
-    }
-
-    var connectivity: Bool {
-        connectivitySubject.value
-    }
-
-    private func setupNetworkMonitor() {
-        monitor.pathUpdateHandler = { [weak self] path in
-            self?.connectivitySubject.send(path.status == .satisfied)
-        }
-
-        let queue = DispatchQueue(label: "NetworkMonitor")
-        monitor.start(queue: queue)
+extension DependencyValues {
+    var networkClient: any NetworkClient {
+        get { self[NetworkClientKey.self] }
+        set { self[NetworkClientKey.self] = newValue }
     }
 }

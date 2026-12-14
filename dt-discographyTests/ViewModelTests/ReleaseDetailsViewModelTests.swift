@@ -5,31 +5,29 @@
 //  Created by Jose A. Mena on 3/30/24.
 //
 
+import Dependencies
 @testable import dt_discography
 import XCTest
 
 final class ReleaseDetailsViewModelTests: XCTestCase {
-    private var releaseDetailsViewModel: ReleaseDetailsViewModel!
-    private let mockNetworkClient = MockNetworkClient()
-
-    @MainActor override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-        releaseDetailsViewModel = ReleaseDetailsViewModel(
-            client: mockNetworkClient,
-            persistentController: MockPersistenceController()
-        )
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
+    @MainActor private func makeViewModel(mockNetworkClient: MockNetworkClient) -> ReleaseDetailsViewModel {
+        withDependencies {
+            $0.networkClient = mockNetworkClient
+            $0.persistenceController = MockPersistenceController()
+        } operation: {
+            ReleaseDetailsViewModel()
+        }
     }
 
     @MainActor func testFetchReleasesError() async throws {
+        let releaseDetailsViewModel = makeViewModel(mockNetworkClient: MockNetworkClient())
         _ = await releaseDetailsViewModel.fetchReleaseDetails(release: .mock)
         XCTAssert(releaseDetailsViewModel.loadStatus == .error(AppError.unknown))
     }
 
     @MainActor func testFetchReleasesSuccess() async throws {
+        let mockNetworkClient = MockNetworkClient()
+        let releaseDetailsViewModel = makeViewModel(mockNetworkClient: mockNetworkClient)
         mockNetworkClient.mockValue = ReleaseResponse(
             id: 0,
             title: "amazing",

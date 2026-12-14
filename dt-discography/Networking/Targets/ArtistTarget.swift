@@ -16,10 +16,7 @@ struct ArtistTarget: NetworkTarget {
 
     var method: HTTPMethod = .get
 
-    var parameters: [String: String]? = [
-        "key": "TUnAIUTJDGQigRmrExsh",
-        "secret": "OtcGLYlAMufmJmVsDNKVuhzfHkneclYx",
-    ]
+    var parameters: [String: String]? = DTConfiguration.discogsParameters
 
     var shouldCache: Bool = false
 

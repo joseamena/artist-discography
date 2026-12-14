@@ -5,26 +5,20 @@
 //  Created by Jose A. Mena on 3/28/24.
 //
 
+import Dependencies
 import Foundation
 
 @MainActor
 class DiscographyViewModel: ObservableObject {
     // MARK: - Private properties -
 
-    private let client: NetworkClient
-    private let persistenceController: PersistenceController
+    @Dependency(\.networkClient) private var client
+    @Dependency(\.persistenceController) private var persistenceController
 
     // MARK: - Outputs -
 
     @Published var loadStatus = LoadStatus.none
     @Published var releases: [Release] = []
-
-    // MARK: - Initialization -
-
-    init(client: NetworkClient, persistenceController: PersistenceController) {
-        self.client = client
-        self.persistenceController = persistenceController
-    }
 
     // MARK: - Data Fetching -
 
@@ -32,7 +26,7 @@ class DiscographyViewModel: ObservableObject {
         loadStatus = .loading
 
         do {
-            if client.connectivity {
+            if await client.connectivity {
                 releases = try await networkFetch(artistId: "\(DTConfiguration.artistId)")
                 persistenceController.saveReleases(releases: releases, for: "\(DTConfiguration.artistId)")
             } else {

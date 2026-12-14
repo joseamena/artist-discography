@@ -10,10 +10,7 @@ import SwiftUI
 struct DiscographyView: View {
     // MARK: - Properties -
 
-    @StateObject private var viewModel = DiscographyViewModel(
-        client: DTDiscographyClient.shared,
-        persistenceController: CoreDataPersistenceController.shared
-    )
+    @StateObject private var viewModel = DiscographyViewModel()
 
     // MARK: - UIContent -
 
@@ -25,7 +22,7 @@ struct DiscographyView: View {
             case .loading:
                 ProgressView()
             case let .error(error):
-                ErrorView(error: error, action: {})
+                ErrorView(error: error, action: errorRetryButtonPressed)
             case .none:
                 content
             }

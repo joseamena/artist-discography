@@ -9,10 +9,7 @@ import Kingfisher
 import SwiftUI
 
 struct ReleaseDetailView: View {
-    @StateObject private var viewModel = ReleaseDetailsViewModel(
-        client: DTDiscographyClient.shared,
-        persistentController: CoreDataPersistenceController.shared
-    )
+    @StateObject private var viewModel = ReleaseDetailsViewModel()
 
     let release: Release
 

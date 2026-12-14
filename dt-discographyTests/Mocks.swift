@@ -5,22 +5,12 @@
 //  Created by Jose A. Mena on 3/30/24.
 //
 
-import Combine
 @testable import dt_discography
 import Foundation
 
 class MockNetworkClient: NetworkClient {
-    var session: URLSession = .init(configuration: .default) // dummy session
-    var cache: dt_discography.Cache<String, Data> = Cache<String, Data>()
     var connectivity: Bool = true
     var mockValue: Any?
-
-    func buildRequest<T>(target _: NetworkTarget, type _: T.Type) -> AnyPublisher<T, Error> where T: Decodable {
-        guard let response = mockValue as? T else {
-            return Fail(error: AppError.unknown).eraseToAnyPublisher()
-        }
-        return Just(response).setFailureType(to: Error.self).eraseToAnyPublisher()
-    }
 
     func buildRequest<T: Decodable>(target _: NetworkTarget, type _: T.Type, ignoreCache _: Bool) async throws -> T {
         guard let response = mockValue as? T else {
@@ -62,5 +52,32 @@ extension Release {
             year: nil,
             thumb: ""
         )
+    }
+}
+
+final class MockJamAudio: JamAudioPlaying {
+    var now: UInt64 = 0
+    var startError: Error?
+    private(set) var playedKeys: [Int] = []
+    private(set) var arrangements: [[JamNote]] = []
+    private(set) var replyCount = 0
+
+    func start() throws {
+        if let startError { throw startError }
+    }
+
+    func stop() {}
+
+    func playKey(_ pitch: Int) {
+        playedKeys.append(pitch)
+    }
+
+    func playArrangement(_ notes: [JamNote], beat _: Double, beats _: Int) -> UInt64 {
+        arrangements.append(notes)
+        return 0
+    }
+
+    func playPhrase(_: [JamNote], duration _: Double, at _: UInt64) {
+        replyCount += 1
     }
 }

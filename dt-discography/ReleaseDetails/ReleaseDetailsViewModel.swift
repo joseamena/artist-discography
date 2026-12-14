@@ -5,14 +5,15 @@
 //  Created by Jose A. Mena on 3/28/24.
 //
 
+import Dependencies
 import Foundation
 
 @MainActor
 class ReleaseDetailsViewModel: ObservableObject {
     // MARK: - Private properties -
 
-    private let client: NetworkClient
-    private let persistenceController: PersistenceController
+    @Dependency(\.networkClient) private var client
+    @Dependency(\.persistenceController) private var persistenceController
 
     // MARK: - Outputs -
 
@@ -23,20 +24,13 @@ class ReleaseDetailsViewModel: ObservableObject {
     @Published var trackListing: [Track] = []
     @Published var rating: Int?
 
-    // MARK: - Initialization -
-
-    init(client: NetworkClient, persistentController: PersistenceController) {
-        self.client = client
-        persistenceController = persistentController
-    }
-
     // MARK: - Data Fetching -
 
     func fetchReleaseDetails(release: Release) async {
         loadStatus = .loading
         let releaseDetails: ReleaseDetails
         do {
-            if client.connectivity {
+            if await client.connectivity {
                 releaseDetails = try await networkFetch(url: release.resourceUrl)
                 persistenceController.saveReleaseDetails(releaseDetails: releaseDetails)
             } else {

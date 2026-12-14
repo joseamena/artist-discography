@@ -9,11 +9,9 @@ import SwiftUI
 
 @main
 struct dt_discographyApp: App {
-    let persistenceController = CoreDataPersistenceController.shared
-
     var body: some Scene {
         WindowGroup {
-            ArtistView()
+            WelcomeView()
         }
     }
 }
