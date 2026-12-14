@@ -32,7 +32,7 @@ class ArtistViewModel: ObservableObject {
         let artist: Artist
 
         do {
-            if client.connectivity {
+            if await client.connectivity {
                 artist = try await networkFetch(artistId: "\(DTConfiguration.artistId)")
                 persistenceController.saveArtist(artist: artist)
             } else {

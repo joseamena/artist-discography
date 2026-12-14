@@ -26,7 +26,7 @@ class DiscographyViewModel: ObservableObject {
         loadStatus = .loading
 
         do {
-            if client.connectivity {
+            if await client.connectivity {
                 releases = try await networkFetch(artistId: "\(DTConfiguration.artistId)")
                 persistenceController.saveReleases(releases: releases, for: "\(DTConfiguration.artistId)")
             } else {

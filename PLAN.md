@@ -37,7 +37,7 @@ context handoff if a session runs out of room.
    key/secret on discogs.com; the old values remain in git history.
 4. Core Data fixes in `Persistence.swift`:
    - add `label` attribute to ReleaseEntity (offline releases lose label)
-   - make `saveArtist` an upsert (currently insert-only, uniqueness-constraint error)
+   - ~~make `saveArtist` an upsert~~ — done, along with `saveReleases`
    - remove debug `print($0)` in `fetchReleaseDetails`; replace `fatalError` on
      store load with graceful error propagation
 5. UI hygiene: extract the shared `switch loadStatus` view wrapper (TODOs in

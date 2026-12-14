@@ -30,7 +30,7 @@ class ReleaseDetailsViewModel: ObservableObject {
         loadStatus = .loading
         let releaseDetails: ReleaseDetails
         do {
-            if client.connectivity {
+            if await client.connectivity {
                 releaseDetails = try await networkFetch(url: release.resourceUrl)
                 persistenceController.saveReleaseDetails(releaseDetails: releaseDetails)
             } else {

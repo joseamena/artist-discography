@@ -14,7 +14,8 @@ import os
 
 @MainActor
 protocol NetworkClient: Sendable {
-    var connectivity: Bool { get }
+    /// Waits for the first network path report, so it is never a premature `false`.
+    var connectivity: Bool { get async }
     func buildRequest<T: Decodable>(target: NetworkTarget, type _: T.Type, ignoreCache: Bool) async throws -> T
 }
 
@@ -24,17 +25,41 @@ final class DTDiscographyClient: NetworkClient {
     private let session: URLSession = .shared
     private let cache = Cache<String, Data>()
     private let monitor = NWPathMonitor()
-    private let connectionState = OSAllocatedUnfairLock(initialState: false)
+    private let connectionState = OSAllocatedUnfairLock(initialState: ConnectionState())
+
+    private struct ConnectionState {
+        /// `nil` until the monitor reports for the first time.
+        var isConnected: Bool?
+        var waiters: [CheckedContinuation<Bool, Never>] = []
+    }
 
     private nonisolated init() {
         monitor.pathUpdateHandler = { [connectionState] path in
-            connectionState.withLock { $0 = path.status == .satisfied }
+            let isConnected = path.status == .satisfied
+            let waiters = connectionState.withLock { state in
+                state.isConnected = isConnected
+                defer { state.waiters = [] }
+                return state.waiters
+            }
+            waiters.forEach { $0.resume(returning: isConnected) }
         }
         monitor.start(queue: DispatchQueue(label: "NetworkMonitor"))
     }
 
     var connectivity: Bool {
-        connectionState.withLock { $0 }
+        get async {
+            await withCheckedContinuation { continuation in
+                let known = connectionState.withLock { state in
+                    if state.isConnected == nil {
+                        state.waiters.append(continuation)
+                    }
+                    return state.isConnected
+                }
+                if let known {
+                    continuation.resume(returning: known)
+                }
+            }
+        }
     }
 
     func buildRequest<T: Decodable>(target: NetworkTarget, type _: T.Type, ignoreCache: Bool) async throws -> T {
@@ -43,7 +68,7 @@ final class DTDiscographyClient: NetworkClient {
             return try decode(from: cachedData)
         }
 
-        guard connectivity else {
+        guard await connectivity else {
             throw AppError.notConnectedToInternet
         }
         guard let request = target.urlRequest else {

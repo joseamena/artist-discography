@@ -52,7 +52,7 @@ struct CoreDataPersistenceController: PersistenceController {
         let request = NSFetchRequest<ArtistEntity>(entityName: "ArtistEntity")
         request.predicate = NSPredicate(format: "id == %@", id)
 
-        guard let artistEntity = try container.viewContext.fetch(request).first else {
+        guard let artistEntity = try container.viewContext.fetch(request).first, artistEntity.name != nil else {
             throw AppError.unknown
         }
 
@@ -66,16 +66,31 @@ struct CoreDataPersistenceController: PersistenceController {
     }
 
     func saveArtist(artist: Artist) {
-        let artistEntity = ArtistEntity(context: container.viewContext)
+        let request = NSFetchRequest<ArtistEntity>(entityName: "ArtistEntity")
+        request.predicate = NSPredicate(format: "id == %@", "\(artist.id)")
+
+        let artistEntity: ArtistEntity
+
+        do {
+            artistEntity = try container.viewContext.fetch(request).first
+                ?? ArtistEntity(context: container.viewContext)
+        } catch {
+            print("Error fetching artist", error)
+            return
+        }
+
         artistEntity.id = Int32(artist.id)
         artistEntity.name = artist.name
         artistEntity.profile = artist.profile
         artistEntity.currentMembers = artist.currentMembers
         artistEntity.imageUrl = artist.imageUrl
 
-        let urlEntities = artist.urls?.map {
-            let urlEntity = UrlEntity(context: container.viewContext)
-            urlEntity.url = $0
+        let existingUrls = (artistEntity.urls?.allObjects as? [UrlEntity]) ?? []
+        var urlsByAddress = Dictionary(existingUrls.map { ($0.url ?? "", $0) }, uniquingKeysWith: { first, _ in first })
+        let urlEntities = artist.urls?.map { address in
+            let urlEntity = urlsByAddress[address] ?? UrlEntity(context: container.viewContext)
+            urlEntity.url = address
+            urlsByAddress[address] = urlEntity
             return urlEntity
         }
 
@@ -110,17 +125,30 @@ struct CoreDataPersistenceController: PersistenceController {
         let request = NSFetchRequest<ArtistEntity>(entityName: "ArtistEntity")
         request.predicate = NSPredicate(format: "id == %@", artistId)
 
-        let artistEntity: ArtistEntity?
+        let artistEntity: ArtistEntity
+        var releasesById: [Int32: ReleaseEntity]
 
         do {
-            artistEntity = try container.viewContext.fetch(request).first
+            if let existing = try container.viewContext.fetch(request).first {
+                artistEntity = existing
+            } else {
+                // Releases can be loaded before the artist profile ever is.
+                artistEntity = ArtistEntity(context: container.viewContext)
+                artistEntity.id = Int32(artistId) ?? 0
+            }
+
+            let releaseRequest = NSFetchRequest<ReleaseEntity>(entityName: "ReleaseEntity")
+            releaseRequest.predicate = NSPredicate(format: "id IN %@", releases.map { Int32($0.id) })
+            let existing = try container.viewContext.fetch(releaseRequest)
+            releasesById = Dictionary(existing.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         } catch {
-            print("Error fetchig artist", error)
+            print("Error fetching artist and releases", error)
             return
         }
 
         let releaseEntities = releases.map { release in
-            let entity = ReleaseEntity(context: container.viewContext)
+            let entity = releasesById[Int32(release.id)] ?? ReleaseEntity(context: container.viewContext)
+            releasesById[Int32(release.id)] = entity
             entity.id = Int32(release.id)
             entity.artist = artistEntity
             entity.format = release.format
@@ -133,7 +161,7 @@ struct CoreDataPersistenceController: PersistenceController {
             return entity
         }
 
-        artistEntity?.releases = NSSet(array: releaseEntities)
+        artistEntity.releases = NSSet(array: releaseEntities)
 
         do {
             try container.viewContext.save()
